@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[Tiết 7-8] Kể chuyện qua Biểu đồ</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Be Vietnam Pro', sans-serif; }
+        .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- ICONS ---
+        const Icon = ({ children, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>
+        );
+        const ChartLine = (p) => <Icon {...p}><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></Icon>;
+        const Search = (p) => <Icon {...p}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></Icon>;
+        const MessageSquare = (p) => <Icon {...p}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></Icon>;
+        const TrendingUp = (p) => <Icon {...p}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></Icon>;
+        const Target = (p) => <Icon {...p}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></Icon>;
+        const Star = (p) => <Icon {...p}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></Icon>;
+
+        // --- COMPONENTS ---
+
+        const ScrollReveal = ({ children }) => {
+            const [show, setShow] = React.useState(false);
+            const ref = React.useRef();
+            React.useEffect(() => {
+                const obs = new IntersectionObserver(e => { if(e[0].isIntersecting) setShow(true) }, { threshold: 0.1 });
+                if(ref.current) obs.observe(ref.current);
+                return () => obs.disconnect();
+            }, []);
+            return <div ref={ref} className={`transition-all duration-700 transform ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>{children}</div>;
+        };
+
+        const Header = () => (
+            <header className="bg-white border-b border-slate-200 sticky top-0 z-50 px-6 py-4 flex justify-between items-center shadow-sm bg-opacity-95 backdrop-blur-sm">
+                <div className="flex items-center gap-3">
+                    <div className="bg-indigo-600 text-white p-2 rounded-lg">
+                        <ChartLine className="w-6 h-6"/>
+                    </div>
+                    <div>
+                        <h1 className="font-bold text-slate-800 text-lg uppercase tracking-tight hidden md:block">IT4 - Unit 2</h1>
+                        <h1 className="font-bold text-slate-800 text-lg uppercase tracking-tight md:hidden">IT4 - U2</h1>
+                        <p className="text-xs text-slate-500 font-semibold">Chủ đề: Dữ liệu quanh em</p>
+                    </div>
+                </div>
+            </header>
+        );
+
+        const Hero = () => (
+            <section className="py-20 px-6 text-center bg-gradient-to-b from-indigo-50 via-white to-white border-b border-slate-100">
+                <div className="animate-fade-in-up max-w-4xl mx-auto">
+                    <div className="inline-block bg-white text-indigo-600 px-6 py-2 rounded-full text-sm font-bold mb-6 border border-indigo-100 shadow-sm uppercase tracking-wider">
+                        Tiết 7 & 8
+                    </div>
+                    <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 mb-6 leading-tight tracking-tight">
+                        Kỹ năng Diễn giải <br/>
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-blue-600">"Câu chuyện Dữ liệu"</span>
+                    </h2>
+                    <p className="text-lg text-slate-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+                        Biểu đồ không chỉ là hình vẽ. Nhiệm vụ của chúng ta là tìm ra <b>Nhóm nổi bật</b> và đưa ra <b>Nhận xét</b> đúng đắn từ những con số đó.
+                    </p>
+                </div>
+            </section>
+        );
+
+        const ConceptSection = () => (
+            <section className="py-16 px-6 max-w-5xl mx-auto">
+                <ScrollReveal>
+                    <div className="flex items-center gap-4 mb-10 border-b pb-4">
+                        <div className="bg-slate-900 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg">1</div>
+                        <div>
+                            <h3 className="text-2xl font-bold text-slate-900">Cách Đọc Biểu Đồ</h3>
+                            <p className="text-slate-500 text-sm">3 điều cần tìm kiếm khi quan sát</p>
+                        </div>
+                    </div>
+                    
+                    <div className="grid md:grid-cols-3 gap-8">
+                        {[
+                            { 
+                                title: "Nhóm Nổi Bật", 
+                                desc: "Xác định cột cao nhất (lớn nhất) và cột thấp nhất (nhỏ nhất) để thấy được sự khác biệt.",
+                                icon: Target,
+                                color: "bg-red-50 text-red-600"
+                            },
+                            { 
+                                title: "Sự Chênh Lệch", 
+                                desc: "So sánh các cột với nhau. Nhóm này nhiều hơn hay ít hơn nhóm kia bao nhiêu?",
+                                icon: Search,
+                                color: "bg-blue-50 text-blue-600"
+                            },
+                            { 
+                                title: "Xu Hướng (Trend)", 
+                                desc: "Đối với dữ liệu thời gian, nhận xét xem số liệu đang tăng dần hay giảm dần.",
+                                icon: TrendingUp,
+                                color: "bg-green-50 text-green-600"
+                            }
+                        ].map((item, idx) => (
+                            <div key={idx} className="bg-white p-8 rounded-2xl shadow-lg border border-slate-100 hover:-translate-y-1 transition-transform">
+                                <div className={`w-14 h-14 rounded-xl ${item.color} flex items-center justify-center mb-4`}>
+                                    <item.icon className="w-8 h-8"/>
+                                </div>
+                                <h4 className="font-bold text-lg text-slate-800 mb-2">{item.title}</h4>
+                                <p className="text-slate-600 text-sm leading-relaxed">{item.desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                </ScrollReveal>
+            </section>
+        );
+
+        const CaseStudySection = () => (
+            <section className="py-16 px-6 bg-slate-50 border-t border-slate-200">
+                <ScrollReveal>
+                    <div className="max-w-5xl mx-auto">
+                        <div className="flex items-center gap-4 mb-10 border-b pb-4">
+                            <div className="bg-slate-900 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg">2</div>
+                            <div>
+                                <h3 className="text-2xl font-bold text-slate-900">Phân tích Mẫu</h3>
+                                <p className="text-slate-500 text-sm">Cùng xem cách sử dụng từ ngữ chính xác để nhận xét dữ liệu nhé!</p>
+                            </div>
+                        </div>
+
+                        {/* EXAMPLE 1 */}
+                        <div className="flex flex-col md:flex-row gap-10 items-start bg-white p-8 rounded-3xl shadow-xl border border-slate-200 mb-12">
+                            {/* CHART AREA 1 */}
+                            <div className="w-full md:w-1/2">
+                                <div className="inline-block bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-bold mb-3">Ví dụ 1</div>
+                                <div className="text-center font-bold text-slate-700 mb-6 bg-slate-100 py-2 rounded-lg">SỐ ĐIỆN THOẠI BÁN RA (THÁNG 5)</div>
+                                <div className="flex items-end justify-center gap-6 h-64 border-b-2 border-slate-300 pb-2 relative px-4 mt-8">
+                                    {/* Y Axis Guide */}
+                                    <div className="absolute left-0 top-0 bottom-0 border-l border-dashed border-slate-200"></div>
+                                    <div className="absolute left-0 top-1/2 -translate-x-6 -rotate-90 text-xs text-slate-400 font-bold whitespace-nowrap">Số lượng (Cái)</div>
+
+                                    <div className="flex flex-col items-center w-20 group">
+                                        <div className="mb-2 text-sm font-bold text-slate-600">450</div>
+                                        <div className="w-16 bg-slate-800 h-48 rounded-t-lg shadow-md group-hover:bg-slate-700 transition-colors"></div>
+                                        <div className="mt-3 font-bold text-slate-800 text-sm">Hãng A</div>
+                                    </div>
+                                    <div className="flex flex-col items-center w-20 group">
+                                        <div className="mb-2 text-sm font-bold text-slate-600">300</div>
+                                        <div className="w-16 bg-blue-500 h-32 rounded-t-lg shadow-md group-hover:bg-blue-400 transition-colors"></div>
+                                        <div className="mt-3 font-bold text-slate-800 text-sm">Hãng S</div>
+                                    </div>
+                                    <div className="flex flex-col items-center w-20 group">
+                                        <div className="mb-2 text-sm font-bold text-slate-600">150</div>
+                                        <div className="w-16 bg-gray-300 h-16 rounded-t-lg shadow-md"></div>
+                                        <div className="mt-3 font-bold text-slate-800 text-sm">Khác</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* ANALYSIS AREA 1 */}
+                            <div className="w-full md:w-1/2 space-y-4">
+                                <div className="bg-indigo-50 p-5 rounded-2xl border border-indigo-100">
+                                    <h4 className="font-bold text-indigo-900 mb-2 flex items-center gap-2 text-sm uppercase">
+                                        <Target className="w-4 h-4"/> Nhận xét
+                                    </h4>
+                                    <p className="text-slate-700 text-sm leading-relaxed italic">
+                                        "Quan sát biểu đồ, em thấy số lượng điện thoại bán ra của <b>Hãng A</b> là cao nhất (450 cái). <b>Hãng S</b> đứng vị trí thứ hai với 300 cái."
+                                    </p>
+                                </div>
+
+                                <div className="bg-green-50 p-5 rounded-2xl border border-green-100">
+                                    <h4 className="font-bold text-green-900 mb-2 flex items-center gap-2 text-sm uppercase">
+                                        <MessageSquare className="w-4 h-4"/> Kết luận
+                                    </h4>
+                                    <p className="text-slate-700 text-sm leading-relaxed italic">
+                                        "Dữ liệu cho thấy trong tháng 5, sản phẩm của <b>Hãng A</b> chiếm ưu thế trên thị trường và được người tiêu dùng ưa chuộng nhất."
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* EXAMPLE 2 */}
+                        <div className="flex flex-col md:flex-row gap-10 items-start bg-white p-8 rounded-3xl shadow-xl border border-slate-200">
+                            {/* CHART AREA 2 */}
+                            <div className="w-full md:w-1/2">
+                                <div className="inline-block bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-xs font-bold mb-3">Ví dụ 2</div>
+                                <div className="text-center font-bold text-slate-700 mb-6 bg-slate-100 py-2 rounded-lg">MÔN THỂ THAO YÊU THÍCH (LỚP 4A)</div>
+                                <div className="flex items-end justify-center gap-6 h-64 border-b-2 border-slate-300 pb-2 relative px-4 mt-8">
+                                    {/* Y Axis Guide */}
+                                    <div className="absolute left-0 top-0 bottom-0 border-l border-dashed border-slate-200"></div>
+                                    <div className="absolute left-0 top-1/2 -translate-x-6 -rotate-90 text-xs text-slate-400 font-bold whitespace-nowrap">Số lượng (Bạn)</div>
+
+                                    <div className="flex flex-col items-center w-20 group">
+                                        <div className="mb-2 text-sm font-bold text-slate-600">12</div>
+                                        <div className="w-16 bg-orange-400 h-24 rounded-t-lg shadow-md group-hover:bg-orange-300 transition-colors"></div>
+                                        <div className="mt-3 font-bold text-slate-800 text-sm">Bơi lội</div>
+                                    </div>
+                                    <div className="flex flex-col items-center w-20 group">
+                                        <div className="mb-2 text-sm font-bold text-slate-600">24</div>
+                                        <div className="w-16 bg-red-500 h-48 rounded-t-lg shadow-md group-hover:bg-red-400 transition-colors">
+                                            <div className="w-full h-full flex items-center justify-center text-red-200 opacity-50"><Star className="w-6 h-6"/></div>
+                                        </div>
+                                        <div className="mt-3 font-bold text-slate-800 text-sm">Bóng đá</div>
+                                    </div>
+                                    <div className="flex flex-col items-center w-20 group">
+                                        <div className="mb-2 text-sm font-bold text-slate-600">8</div>
+                                        <div className="w-16 bg-green-500 h-16 rounded-t-lg shadow-md group-hover:bg-green-400 transition-colors"></div>
+                                        <div className="mt-3 font-bold text-slate-800 text-sm">Cầu lông</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* ANALYSIS AREA 2 */}
+                            <div className="w-full md:w-1/2 space-y-4">
+                                <div className="bg-indigo-50 p-5 rounded-2xl border border-indigo-100">
+                                    <h4 className="font-bold text-indigo-900 mb-2 flex items-center gap-2 text-sm uppercase">
+                                        <Target className="w-4 h-4"/> Nhận xét
+                                    </h4>
+                                    <p className="text-slate-700 text-sm leading-relaxed italic">
+                                        "Dựa vào biểu đồ, <b>Bóng đá</b> là môn thể thao có số lượng học sinh yêu thích cao nhất (24 bạn). Môn có số lượng thấp nhất là <b>Cầu lông</b> với 8 bạn."
+                                    </p>
+                                </div>
+
+                                <div className="bg-green-50 p-5 rounded-2xl border border-green-100">
+                                    <h4 className="font-bold text-green-900 mb-2 flex items-center gap-2 text-sm uppercase">
+                                        <MessageSquare className="w-4 h-4"/> Kết luận
+                                    </h4>
+                                    <p className="text-slate-700 text-sm leading-relaxed italic">
+                                        "Bóng đá là môn thể thao phổ biến nhất lớp 4A. Do đó, nếu tổ chức hội thao, lớp nên ưu tiên chọn môn Bóng đá để thu hút đông đảo các bạn tham gia."
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </ScrollReveal>
+            </section>
+        );
+
+        const TemplateSection = () => (
+            <section className="py-20 px-6 max-w-4xl mx-auto">
+                <ScrollReveal>
+                    <div className="text-center mb-12">
+                        <h3 className="text-2xl font-bold text-slate-900 mb-4">Góc Tham Khảo</h3>
+                        <p className="text-slate-500">Các mẫu câu chuẩn giúp bài báo cáo của em khoa học và thuyết phục hơn.</p>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-6">
+                        <div className="bg-white p-6 rounded-xl shadow-md border-l-4 border-blue-500">
+                            <h4 className="font-bold text-slate-800 mb-2 uppercase text-sm tracking-wide text-blue-600">Mẫu câu so sánh (Nhận xét)</h4>
+                            <ul className="list-disc pl-5 text-sm text-slate-700 space-y-3">
+                                <li>"Đối tượng ... có số lượng <b>cao nhất/lớn nhất</b> là ..."</li>
+                                <li>"Ngược lại, đối tượng ... có số lượng <b>thấp nhất</b>, tương ứng với ..."</li>
+                                <li>"Số lượng của nhóm A <b>nhiều hơn/gấp đôi</b> nhóm B..."</li>
+                            </ul>
+                        </div>
+
+                        <div className="bg-white p-6 rounded-xl shadow-md border-l-4 border-green-500">
+                            <h4 className="font-bold text-slate-800 mb-2 uppercase text-sm tracking-wide text-green-600">Mẫu câu suy luận (Kết luận)</h4>
+                            <ul className="list-disc pl-5 text-sm text-slate-700 space-y-3">
+                                <li>"Kết quả này cho thấy ... đang là <b>xu hướng phổ biến nhất</b>."</li>
+                                <li>"Dữ liệu phản ánh số lượng ... đang có chiều hướng <b>tăng/giảm</b>."</li>
+                                <li>"Dựa trên số liệu trên, chúng ta <b>nên ưu tiên/lựa chọn</b> phương án ..."</li>
+                            </ul>
+                        </div>
+                    </div>
+                </ScrollReveal>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer className="bg-slate-900 text-slate-300 py-8 px-6 text-center mt-0 border-t border-slate-800">
+                <div className="max-w-4xl mx-auto">
+                </div>
+            </footer>
+        );
+
+        const App = () => (
+            <div className="overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-900">
+                <Header />
+                <Hero />
+                <ConceptSection />
+                <CaseStudySection />
+                <TemplateSection />
+                <Footer />
+            </div>
+        );
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
